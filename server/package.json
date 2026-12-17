@@ -1,0 +1,22 @@
+{
+  "name": "roundclock-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RoundClock Express API",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "mongoose": "^9.13.6"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.11"
+  }
+}
