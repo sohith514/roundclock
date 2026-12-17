@@ -1,6 +1,10 @@
-export function getHealth(_req, res) {
-  res.status(200).json({
-    status: 'ok',
-    message: 'RoundClock API is healthy',
+import { isDBConnected } from '../config/db.js'
+
+export async function getHealth(_req, res) {
+  const connected = await isDBConnected()
+  res.status(connected ? 200 : 503).json({
+    status: connected ? 'ok' : 'error',
+    message: connected ? 'RoundClock API is healthy' : 'Database connection unavailable',
+    database: connected ? 'connected' : 'disconnected',
   })
 }
