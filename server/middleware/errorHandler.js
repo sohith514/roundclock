@@ -4,8 +4,13 @@ export function notFound(req, _res, next) {
   next(error)
 }
 
-export function errorHandler(error, _req, res, _next) {
-  const statusCode = Number(error.statusCode || error.status) || 500
+export function errorHandler(error, _req, res, next) {
+  if (res.headersSent) return next(error)
+
+  const statusCode =
+    error.name === 'ValidationError' || error.name === 'CastError'
+      ? 400
+      : Number(error.statusCode || error.status) || 500
   const message =
     statusCode >= 500 && process.env.NODE_ENV === 'production'
       ? 'Internal server error'

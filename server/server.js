@@ -3,6 +3,7 @@ import express from 'express'
 import { CLIENT_URL, PORT, getDatabaseConfig } from './config/env.js'
 import { connectDB, disconnectDB } from './config/db.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
+import assessmentRoutes from './routes/assessmentRoutes.js'
 import healthRoutes from './routes/healthRoutes.js'
 
 const app = express()
@@ -11,6 +12,7 @@ app.use(cors({ origin: CLIENT_URL }))
 app.use(express.json())
 
 app.use('/api', healthRoutes)
+app.use('/api/assessments', assessmentRoutes)
 app.use(notFound)
 app.use(errorHandler)
 
