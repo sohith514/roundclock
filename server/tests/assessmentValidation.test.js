@@ -67,6 +67,9 @@ test('create validation rejects invalid dates, durations, and protected fields',
 
   for (const fields of [
     { receivedAt: 'not-a-date' },
+    { receivedAt: '2026-12-17' },
+    { receivedAt: '2026-12-17T12:00:00' },
+    { receivedAt: '2026-12' },
     { receivedAt: 1765972800000 },
     { company: 123 },
     { durationHours: 0 },
@@ -86,11 +89,25 @@ test('create validation rejects invalid dates, durations, and protected fields',
 test('partial update validates provided fields and rejects empty updates', async t => {
   const baseUrl = await createValidationServer(t)
   assert.equal((await patchJson(`${baseUrl}/update`, { status: 'In Progress' })).status, 204)
-  assert.equal((await patchJson(`${baseUrl}/update`, {})).status, 400)
   assert.equal(
-    (await patchJson(`${baseUrl}/update`, { receivedAt: 'invalid' })).status,
-    400
+    (await patchJson(`${baseUrl}/update`, {
+      receivedAt: '2026-12-17T12:00:00+05:30',
+    })).status,
+    204
   )
+  assert.equal((await patchJson(`${baseUrl}/update`, {})).status, 400)
+  for (const receivedAt of [
+    'invalid',
+    '2026-12-17',
+    '2026-12-17T12:00:00',
+    '2026-12',
+  ]) {
+    assert.equal(
+      (await patchJson(`${baseUrl}/update`, { receivedAt })).status,
+      400,
+      receivedAt
+    )
+  }
   assert.equal((await patchJson(`${baseUrl}/update`, { notes: '' })).status, 204)
 })
 
@@ -99,7 +116,15 @@ test('ID and list query validation rejects invalid and unknown input', async t =
   assert.equal((await fetch(`${baseUrl}/id/not-an-object-id`)).status, 400)
   assert.equal((await fetch(`${baseUrl}/query?status=Unknown`)).status, 400)
   assert.equal((await fetch(`${baseUrl}/query?urgency=Late`)).status, 400)
+  assert.equal(
+    (await fetch(`${baseUrl}/query?urgency=Upcoming&urgency=Late`)).status,
+    400
+  )
   assert.equal((await fetch(`${baseUrl}/query?dueAt=anything`)).status, 400)
+  assert.equal(
+    (await fetch(`${baseUrl}/query?urgency=Upcoming&urgency=Due%20Soon`)).status,
+    204
+  )
   assert.equal(
     (await fetch(`${baseUrl}/query?role=Engineer&role=Designer`)).status,
     204

@@ -8,6 +8,16 @@
       content="Keep recruitment assessments and submission deadlines organized with RoundClock."
     />
     <title>RoundClock - Recruitment Assessment Tracker</title>
+    <script>
+      try {
+        document.documentElement.classList.toggle(
+          'dark',
+          localStorage.getItem('roundclock-theme') === 'dark'
+        )
+      } catch {
+        document.documentElement.classList.remove('dark')
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

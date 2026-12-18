@@ -90,6 +90,17 @@ test('assessment list applies search and multi-role filters and sorts by dueAt',
   assert.equal(result.data.assessments[0].role, 'Platform Engineer')
   assert.equal(result.data.assessments[0].urgency, 'Upcoming')
 
+  const multiUrgencyResponse = await fetch(
+    `${baseUrl}?urgency=Due%20Soon&urgency=Upcoming&urgency=Due%20Soon`
+  )
+  assert.equal(multiUrgencyResponse.status, 200)
+  const multiUrgencyResult = await multiUrgencyResponse.json()
+  assert.equal(multiUrgencyResult.results, 2)
+  assert.deepEqual(
+    multiUrgencyResult.data.assessments.map(item => item.urgency).sort(),
+    ['Due Soon', 'Upcoming']
+  )
+
   const sortedResponse = await fetch(baseUrl)
   const sortedResult = await sortedResponse.json()
   assert.deepEqual(

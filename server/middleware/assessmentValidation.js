@@ -13,6 +13,8 @@ const writableFields = [
   'notes',
 ]
 const queryFields = ['search', 'company', 'role', 'status', 'urgency']
+const timezoneAwareTimestamp =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/
 
 function reportValidationErrors(req, res, next) {
   const errors = validationResult(req)
@@ -74,6 +76,9 @@ function validateAssessmentBody({ required, allowEmpty }) {
         .notEmpty()
         .withMessage('Received date is required')
         .bail()
+        .matches(timezoneAwareTimestamp)
+        .withMessage('Received date must include a time and timezone')
+        .bail()
         .isISO8601({ strict: true, strictSeparator: true })
         .withMessage('Received date must be a valid ISO 8601 date'),
       body('durationHours')
@@ -112,6 +117,9 @@ function validateAssessmentBody({ required, allowEmpty }) {
         .bail()
         .notEmpty()
         .withMessage('Received date cannot be empty')
+        .bail()
+        .matches(timezoneAwareTimestamp)
+        .withMessage('Received date must include a time and timezone')
         .bail()
         .isISO8601({ strict: true, strictSeparator: true })
         .withMessage('Received date must be a valid ISO 8601 date'),
@@ -203,9 +211,14 @@ export const validateAssessmentQuery = [
     .optional()
     .isIn(ASSESSMENT_STATUSES)
     .withMessage(`Status must be one of: ${ASSESSMENT_STATUSES.join(', ')}`),
-  query('urgency')
-    .optional()
-    .isIn(ASSESSMENT_URGENCIES)
-    .withMessage(`Urgency must be one of: ${ASSESSMENT_URGENCIES.join(', ')}`),
+  query('urgency').custom(value => {
+    if (value === undefined) return true
+    const urgencies = Array.isArray(value) ? value : [value]
+    return urgencies.every(
+      urgency =>
+        typeof urgency === 'string' &&
+        ASSESSMENT_URGENCIES.includes(urgency)
+    )
+  }).withMessage(`Urgency must be one of: ${ASSESSMENT_URGENCIES.join(', ')}`),
   reportValidationErrors,
 ]

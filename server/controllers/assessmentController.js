@@ -17,9 +17,16 @@ export async function createAssessment(req, res) {
 export async function getAssessments(req, res) {
   const assessments = await Assessment.find(buildAssessmentFilter(req.query))
   const now = new Date()
-  const filteredAssessments = req.query.urgency
-    ? assessments.filter(
-        assessment => classifyUrgency(assessment, now) === req.query.urgency
+  const urgencyFilters = req.query.urgency
+    ? new Set(
+        Array.isArray(req.query.urgency)
+          ? req.query.urgency
+          : [req.query.urgency]
+      )
+    : null
+  const filteredAssessments = urgencyFilters
+    ? assessments.filter(assessment =>
+        urgencyFilters.has(classifyUrgency(assessment, now))
       )
     : assessments
 
